@@ -1,0 +1,19 @@
+# Benchmark results
+results/*.json
+results/*.png
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Docker
+*.log
+
+# OS
+.DS_Store
