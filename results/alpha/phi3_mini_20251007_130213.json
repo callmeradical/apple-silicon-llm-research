@@ -1,0 +1,43 @@
+{
+  "timestamp": "2025-10-07T17:14:52.515783",
+  "model": "phi3:mini",
+  "prompt": "In ~120 tokens, explain eventual consistency to an SRE.",
+  "results": [
+    {
+      "concurrency": 1,
+      "p50_latency": 56.35472583770752,
+      "p95_latency": 56.35472583770752,
+      "tok_per_sec": 8.76584125849078,
+      "total_time": 56.35511589050293,
+      "total_tokens": 494,
+      "successful_requests": 1
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 89.24183225631714,
+      "p95_latency": 81.79924035072327,
+      "tok_per_sec": 11.718457484830257,
+      "total_time": 96.68508005142212,
+      "total_tokens": 1133,
+      "successful_requests": 2
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 95.39459943771362,
+      "p95_latency": 95.39459943771362,
+      "tok_per_sec": 4.92944615794404,
+      "total_time": 300.2365686893463,
+      "total_tokens": 1480,
+      "successful_requests": 3
+    },
+    {
+      "concurrency": 8,
+      "p50_latency": 222.52814185619354,
+      "p95_latency": 247.71926045417786,
+      "tok_per_sec": 7.187040224566792,
+      "total_time": 300.95838236808777,
+      "total_tokens": 2163,
+      "successful_requests": 4
+    }
+  ]
+}

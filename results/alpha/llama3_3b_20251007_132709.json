@@ -1,0 +1,43 @@
+{
+  "timestamp": "2025-10-07T17:37:29.487647",
+  "model": "llama3.2:3b",
+  "prompt": "In ~120 tokens, explain eventual consistency to an SRE.",
+  "results": [
+    {
+      "concurrency": 1,
+      "p50_latency": 81.98263382911682,
+      "p95_latency": 81.98263382911682,
+      "tok_per_sec": 4.9034633922714566,
+      "total_time": 81.98286962509155,
+      "total_tokens": 402,
+      "successful_requests": 1
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 74.79034996032715,
+      "p95_latency": 73.70976972579956,
+      "tok_per_sec": 6.735102020412441,
+      "total_time": 75.87115955352783,
+      "total_tokens": 511,
+      "successful_requests": 2
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 111.09285426139832,
+      "p95_latency": 146.4697642326355,
+      "tok_per_sec": 7.688643976985252,
+      "total_time": 157.63507890701294,
+      "total_tokens": 1212,
+      "successful_requests": 4
+    },
+    {
+      "concurrency": 8,
+      "p50_latency": 173.91135549545288,
+      "p95_latency": 251.38922309875488,
+      "tok_per_sec": 6.892243400372646,
+      "total_time": 300.0474417209625,
+      "total_tokens": 2068,
+      "successful_requests": 7
+    }
+  ]
+}

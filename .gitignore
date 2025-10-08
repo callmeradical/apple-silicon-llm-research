@@ -1,6 +1,6 @@
-# Benchmark results
-results/*.json
-results/*.png
+# Benchmark results (allow commits for documentation)
+# results/*.json
+# results/*.png
 
 # Python
 __pycache__/
