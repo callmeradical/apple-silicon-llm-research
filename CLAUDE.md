@@ -45,7 +45,7 @@ Results are saved to `results/` with timestamps. `make plot` generates compariso
 
 You can also plot a single result file:
 ```bash
-docker-compose exec benchmark python plot_results.py results/model_name.json
+docker-compose exec benchmark python src/plot_results.py results/model_name.json
 ```
 
 ### Management

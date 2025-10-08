@@ -27,6 +27,33 @@ Most LLM demos show one user talking to one model. Real systems don't work that 
 
 ## Quick Start
 
+### Recommended: GPU-Accelerated (Native Ollama)
+
+For best performance on M1/M2 Macs, run natively with Metal GPU:
+
+```bash
+# Install Ollama (if not already installed)
+# Visit: https://ollama.com/download
+
+# Pull models (one time, ~4-8 GB each)
+ollama pull llama3.2:3b
+ollama pull mistral:7b
+ollama pull phi3:mini
+
+# Run GPU benchmarks
+make gamma-quick    # Quick test (~10-15 min)
+make gamma-bench    # Full benchmark (~45-60 min)
+make gamma-all      # Complete suite with analysis
+
+# Results saved to: results/gamma/
+```
+
+See [`docs/setup/gamma_setup.md`](docs/setup/gamma_setup.md) for detailed GPU setup.
+
+### Alternative: Docker (CPU-only, Legacy)
+
+For reproducibility testing or CPU-only environments:
+
 ```bash
 # Build and start services
 make build
@@ -39,41 +66,45 @@ make pull-models
 make bench          # Single model (mistral)
 make bench-all      # All models
 
-# Generate comparison plots (all models)
+# Generate comparison plots
 make plot
-
-# View logs
-make logs
 
 # Cleanup
 make down           # Stop services
 make clean-all      # Remove everything including models
 ```
 
-Expected output for concurrency sweep (1, 2, 4, 8 users):
-- p50/p95 latency per concurrency level
-- Aggregate tokens/sec
-- Safe concurrency ceiling per model
+**Note:** Docker runs CPU-only and is ~5-10× slower than native GPU. Only recommended for testing.
 
 ## Key Findings
 
+Results from Alpha → Beta → Gamma experiments on M1 Pro (16GB):
+
+### GPU Acceleration Impact (5-10× Speedup)
+
+| Model | CPU (Docker) | GPU (Native) | Speedup |
+|-------|-------------|-------------|---------|
+| llama3.2:3b | 5.5 tok/s | 29.6 tok/s | **5.4×** |
+| mistral:7b | 2.7 tok/s | 25.7 tok/s | **9.5×** |
+| phi3:mini | 8.0 tok/s | 43.8 tok/s | **5.5×** |
+
 ### What We Learned
 
-- **Scaling is mostly vertical** — Memory-bound first, compute-bound second
-- **KV cache reuse improves throughput ~3×** for same-session requests
-- **Beyond 8 concurrent users**, latency rises nonlinearly (VRAM paging starts)
-- **Token streaming** stabilizes perceived latency but hides queue buildup
-- **Context truncation** resets efficiency — context management is the new scaling frontier
+- **GPU acceleration is essential** — 5-10× faster than CPU-only
+- **Larger models benefit more** — Mistral 7B sees 9.5× speedup vs 5.5× for smaller models
+- **Memory is the bottleneck** — Not bandwidth or compute
+- **Stability improves with GPU** — Especially for large models (Mistral: 84% → 25% CV)
+- **Safe concurrency: 2-4 requests** — On 16GB M1 Pro with GPU
 
-### Performance on M1/M2
+### Performance on M1 Pro (16GB) with GPU
 
-| Model | Tok/s (single) | Safe Concurrency |
-|-------|---------------|------------------|
-| phi3:mini | Fast | 2-4 |
-| mistral:7b | 10-40 | 2-6 |
-| llama3.2:3b | Fast | 2-4 |
+| Model | Throughput | Safe Concurrency | Latency (p50) |
+|-------|-----------|------------------|---------------|
+| phi3:mini | 43.8 tok/s | 2-4 | 30s |
+| mistral:7b | 25.7 tok/s | 2-4 | 16s |
+| llama3.2:3b | 29.6 tok/s | 2-4 | 16s |
 
-**Rule of thumb**: Budget 5-10 tok/s per active user. Divide measured tok/s by that to estimate safe concurrency.
+**Full results:** See [`docs/experiment_complete.md`](docs/experiment_complete.md) and [`docs/findings/beta_vs_gamma.md`](docs/findings/beta_vs_gamma.md)
 
 ## Architecture Insights
 
@@ -107,6 +138,32 @@ SaaS providers charge what they do because they've solved these headaches at sca
 2. **Batch too big** — VRAM exhaustion
 3. **num-parallel too high** — Thrashing and queue buildup
 
+## Repository Structure
+
+```
+llama_lab/
+├── src/           # Python source code (benchmarks, analysis)
+├── docs/          # Documentation (setup, guides, findings)
+├── results/       # Benchmark results
+└── Makefile       # Automation commands
+```
+
 ## Documentation
 
-See [`docs/`](docs/) for detailed experimental notes and architectural analysis.
+### Getting Started
+- [`docs/setup/gamma_setup.md`](docs/setup/gamma_setup.md) - GPU setup guide
+- [`docs/setup/enabling_gpu.md`](docs/setup/enabling_gpu.md) - Why GPU matters
+- [`docs/guides/benchmarking.md`](docs/guides/benchmarking.md) - How to run benchmarks
+
+### Experiment Results
+- [`docs/experiment_complete.md`](docs/experiment_complete.md) - Complete experiment summary
+- [`docs/findings/beta_vs_gamma.md`](docs/findings/beta_vs_gamma.md) - CPU vs GPU comparison
+- [`docs/findings/scaling_dynamics.md`](docs/findings/scaling_dynamics.md) - Scaling analysis
+- [`docs/findings/postmortem.md`](docs/findings/postmortem.md) - Methodological insights
+
+### Reference
+- [`docs/guides/troubleshooting.md`](docs/guides/troubleshooting.md) - Common issues
+- [`docs/repository_organization.md`](docs/repository_organization.md) - Repository guide
+- [`CLAUDE.md`](CLAUDE.md) - Instructions for Claude Code
+
+Run `make help` to see all available commands.

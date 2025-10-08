@@ -1,32 +1,32 @@
-.PHONY: help build up down pull-models bench bench-all bench-improved bench-statistical bench-quick analyze merge-trials plot clean clean-all logs
+.PHONY: help build up down pull-models bench bench-all bench-improved bench-statistical bench-quick analyze merge-trials plot clean clean-all logs gamma-quick gamma-bench gamma-merge gamma-analyze gamma-all
 
 help:
-	@echo "LLaMA Lab - Docker Commands"
+	@echo "LLaMA Lab - Benchmarking Commands"
 	@echo ""
-	@echo "Setup:"
-	@echo "  make build        Build Docker images"
-	@echo "  make up           Start all services"
-	@echo "  make pull-models  Download all benchmark models"
+	@echo "=== GAMMA (Native GPU) - Recommended ==="
+	@echo "  make gamma-quick    Quick GPU test (3 trials, ~10-15 min)"
+	@echo "  make gamma-bench    Full GPU benchmark (5 trials, ~45-60 min)"
+	@echo "  make gamma-all      Complete suite: bench + merge + analyze"
+	@echo "  make gamma-merge    Merge gamma trial results"
+	@echo "  make gamma-analyze  Analyze gamma results with statistics"
 	@echo ""
-	@echo "Benchmarking (Original):"
-	@echo "  make bench        Run concurrency benchmark (mistral, default)"
-	@echo "  make bench-all    Run benchmarks on all models"
+	@echo "=== BETA (Docker CPU) - Legacy ==="
+	@echo "  make build              Build Docker images"
+	@echo "  make up                 Start all services"
+	@echo "  make pull-models        Download models in Docker"
+	@echo "  make bench-improved     Docker benchmark (5 trials)"
+	@echo "  make bench-statistical  Docker benchmark with cold starts"
+	@echo "  make bench-quick        Docker quick test"
 	@echo ""
-	@echo "Benchmarking (Improved):"
-	@echo "  make bench-improved       Run improved benchmark with timeouts (5 trials)"
-	@echo "  make bench-statistical    Run statistical benchmark (5 trials, cold starts)"
-	@echo "  make bench-quick          Quick test (1 trial, 2 concurrency levels)"
-	@echo "  make merge-trials         Merge separate trial files into combined results"
-	@echo ""
-	@echo "Analysis:"
+	@echo "=== Analysis ==="
 	@echo "  make analyze      Run statistical analysis on latest results"
-	@echo "  make plot         Generate comparison plots from all results"
+	@echo "  make plot         Generate comparison plots"
 	@echo ""
-	@echo "Management:"
-	@echo "  make logs         Show Ollama service logs"
-	@echo "  make down         Stop all services"
-	@echo "  make clean        Stop services and remove containers"
-	@echo "  make clean-all    Stop services, remove containers and volumes"
+	@echo "=== Management ==="
+	@echo "  make logs         Show Ollama logs (Docker only)"
+	@echo "  make down         Stop Docker services"
+	@echo "  make clean        Clean Docker containers"
+	@echo "  make clean-all    Clean Docker containers and volumes"
 
 build:
 	@echo "Building Docker images..."
@@ -59,7 +59,7 @@ logs:
 
 bench:
 	@echo "Running concurrency benchmark on mistral:7b..."
-	docker-compose exec benchmark python bench_m1_concurrency.py \
+	docker-compose exec benchmark python src/bench_m1_concurrency.py \
 		--model mistral:7b \
 		--concurrency 1,2,4,8 \
 		--output results/mistral_7b_$$(date +%Y%m%d_%H%M%S).json
@@ -69,21 +69,21 @@ bench-all:
 	@echo "Running benchmarks on all models..."
 	@echo ""
 	@echo "=== Benchmarking Phi-3 Mini ==="
-	docker-compose exec benchmark python bench_m1_concurrency.py \
+	docker-compose exec benchmark python src/bench_m1_concurrency.py \
 		--model phi3:mini \
 		--concurrency 1,2,4,8 \
 		--output results/phi3_mini_$$(date +%Y%m%d_%H%M%S).json
 	@sleep 2
 	@echo ""
 	@echo "=== Benchmarking Mistral 7B ==="
-	docker-compose exec benchmark python bench_m1_concurrency.py \
+	docker-compose exec benchmark python src/bench_m1_concurrency.py \
 		--model mistral:7b \
 		--concurrency 1,2,4,8 \
 		--output results/mistral_7b_$$(date +%Y%m%d_%H%M%S).json
 	@sleep 2
 	@echo ""
 	@echo "=== Benchmarking LLaMA 3.2 3B ==="
-	docker-compose exec benchmark python bench_m1_concurrency.py \
+	docker-compose exec benchmark python src/bench_m1_concurrency.py \
 		--model llama3.2:3b \
 		--concurrency 1,2,4,8 \
 		--output results/llama3_3b_$$(date +%Y%m%d_%H%M%S).json
@@ -97,14 +97,14 @@ plot:
 		echo "Run 'make bench' or 'make bench-all' first"; \
 		exit 1; \
 	fi
-	docker-compose exec benchmark python plot_results.py --all --output-dir results
+	docker-compose exec benchmark python src/plot_results.py --all --output-dir results
 	@echo "✓ Comparison plots generated in results/"
 
 bench-improved:
 	@echo "Running improved benchmark on all models (5 trials, timeout=180s)..."
 	@for model in phi3:mini mistral:7b llama3.2:3b; do \
 		echo "\n=== Benchmarking $$model ==="; \
-		docker-compose exec benchmark python bench_improved.py \
+		docker-compose exec benchmark python src/bench_improved.py \
 			--model $$model \
 			--concurrency 1,2,4,8 \
 			--trials 5 \
@@ -134,7 +134,7 @@ bench-statistical:
 					sleep 2; \
 				done; \
 			fi; \
-			docker-compose exec benchmark python bench_improved.py \
+			docker-compose exec benchmark python src/bench_improved.py \
 				--model $$model \
 				--concurrency 1,2,4,8 \
 				--trials 1 \
@@ -150,7 +150,7 @@ bench-quick:
 	@echo "Running quick validation benchmark on all models (1 trial, concurrency 1,2)..."
 	@for model in phi3:mini mistral:7b llama3.2:3b; do \
 		echo "\n=== Quick test: $$model ==="; \
-		docker-compose exec benchmark python bench_improved.py \
+		docker-compose exec benchmark python src/bench_improved.py \
 			--model $$model \
 			--concurrency 1,2 \
 			--trials 1 \
@@ -166,7 +166,7 @@ merge-trials:
 		pattern="results/$${model}_trial_*.json"; \
 		if ls $$pattern 1> /dev/null 2>&1; then \
 			echo "Merging $$model trials..."; \
-			docker-compose exec benchmark python merge_trials.py \
+			docker-compose exec benchmark python src/merge_trials.py \
 				"$$pattern" \
 				--output results/$${model}_statistical_merged_$$(date +%Y%m%d_%H%M%S).json; \
 		fi; \
@@ -184,7 +184,7 @@ analyze:
 		exit 1; \
 	fi; \
 	echo "Analyzing: $$latest"; \
-	docker-compose exec benchmark python stats_analysis.py "$$latest"
+	docker-compose exec benchmark python src/stats_analysis.py "$$latest"
 
 clean:
 	@echo "Stopping services and removing containers..."
@@ -195,3 +195,84 @@ clean-all:
 	@echo "Stopping services, removing containers and volumes..."
 	docker-compose down -v
 	@echo "✓ Full cleanup complete (model data removed)"
+
+# ============================================================================
+# GAMMA Phase: Native Ollama with GPU Acceleration
+# ============================================================================
+
+gamma-quick:
+	@echo "🚀 Running Gamma Quick Test (GPU accelerated)"
+	@echo "   3 trials, concurrency 1,2, all models"
+	@echo "   Expected duration: ~10-15 minutes"
+	@echo ""
+	@mkdir -p results/gamma
+	@for model in llama3.2:3b mistral:7b phi3:mini; do \
+		echo "=== Testing $$model with GPU ==="; \
+		python src/bench_improved.py \
+			--model $$model \
+			--concurrency 1,2 \
+			--trials 3 \
+			--prompts-per-trial 5 \
+			--timeout 120 \
+			--output results/gamma/$$(echo $$model | tr ':' '_' | tr '.' '_')_quick_$$(date +%Y%m%d_%H%M%S).json; \
+		sleep 10; \
+	done
+	@echo "✅ Gamma quick test complete!"
+
+gamma-bench:
+	@echo "🚀 Running Full Gamma Benchmark (GPU accelerated)"
+	@echo "   5 trials, concurrency 1,2,4, all models"
+	@echo "   Expected duration: ~45-60 minutes"
+	@echo ""
+	@mkdir -p results/gamma
+	@for model in llama3.2:3b mistral:7b phi3:mini; do \
+		echo "\n=== Benchmarking $$model with GPU (5 trials) ==="; \
+		for trial in 1 2 3 4 5; do \
+			echo "Trial $$trial/5"; \
+			python src/bench_improved.py \
+				--model $$model \
+				--concurrency 1,2,4 \
+				--trials 1 \
+				--prompts-per-trial 10 \
+				--timeout 180 \
+				--output results/gamma/$$(echo $$model | tr ':' '_' | tr '.' '_')_trial_$$trial\_$$(date +%Y%m%d_%H%M%S).json; \
+			sleep 5; \
+		done; \
+		sleep 30; \
+	done
+	@echo "✅ Gamma benchmark complete!"
+
+gamma-merge:
+	@echo "📊 Merging Gamma trial results..."
+	@mkdir -p results/gamma
+	@for model in llama3_2_3b mistral_7b phi3_mini; do \
+		echo "Merging $$model trials..."; \
+		python src/merge_trials.py \
+			"results/gamma/$${model}_trial_*.json" \
+			--output "results/gamma/$${model}_merged_$$(date +%Y%m%d_%H%M%S).json"; \
+	done
+	@echo "✅ Gamma merge complete!"
+
+gamma-analyze:
+	@echo "📈 Analyzing Gamma results..."
+	@latest=$$(ls -t results/gamma/*_merged_*.json 2>/dev/null | head -1); \
+	if [ -z "$$latest" ]; then \
+		echo "❌ No merged gamma results found. Run 'make gamma-merge' first."; \
+		exit 1; \
+	fi; \
+	echo "Analyzing: $$latest"; \
+	python src/stats_analysis.py "$$latest"
+	@echo "✅ Gamma analysis complete!"
+
+gamma-all:
+	@echo "🎯 Running complete Gamma suite..."
+	@make gamma-bench
+	@echo ""
+	@make gamma-merge
+	@echo ""
+	@make gamma-analyze
+	@echo ""
+	@echo "✅ Complete Gamma suite finished!"
+	@echo ""
+	@echo "📁 Results saved in: results/gamma/"
+	@echo "📊 Compare with beta results: make plot"
