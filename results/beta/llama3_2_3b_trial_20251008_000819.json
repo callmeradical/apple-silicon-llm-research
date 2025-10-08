@@ -1,0 +1,113 @@
+{
+  "timestamp": "2025-10-08T04:25:58.460616",
+  "model": "llama3.2:3b",
+  "configuration": {
+    "concurrency_levels": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "trials": 1,
+    "timeout_seconds": 600,
+    "prompt_category": "mixed",
+    "prompts_per_trial": 20,
+    "cold_start": false
+  },
+  "results": [
+    {
+      "concurrency": 1,
+      "p50_latency": 126.51058387756348,
+      "p95_latency": 126.51058387756348,
+      "tok_per_sec": 5.952028698995295,
+      "total_time": 126.51148676872253,
+      "total_tokens": 753,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 600,
+      "mean_tokens_per_request": 753,
+      "latency_per_token": 0.16800874352930076,
+      "mean_ttft": 7.00665283203125,
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 50.10623800754547,
+      "p95_latency": 76.86852884292603,
+      "tok_per_sec": 6.192054449100654,
+      "total_time": 76.87270903587341,
+      "total_tokens": 476,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 600,
+      "mean_tokens_per_request": 238,
+      "latency_per_token": 0.2533369957238608,
+      "mean_ttft": 3.0324323177337646,
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 215.9621856212616,
+      "p95_latency": 267.2983157634735,
+      "tok_per_sec": 7.108074803790624,
+      "total_time": 267.301632642746,
+      "total_tokens": 1900,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 600,
+      "mean_tokens_per_request": 475,
+      "latency_per_token": 0.45369036907816773,
+      "mean_ttft": 70.97683489322662,
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 8,
+      "p50_latency": 341.63292813301086,
+      "p95_latency": 580.0484793186188,
+      "tok_per_sec": 7.326937705517226,
+      "total_time": 580.0513353347778,
+      "total_tokens": 4250,
+      "successful_requests": 8,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 600,
+      "mean_tokens_per_request": 531.25,
+      "latency_per_token": 0.7324600635009668,
+      "mean_ttft": 206.6811963915825,
+      "trial": 1,
+      "cache_state": "warm"
+    }
+  ],
+  "summary": {
+    "1": {
+      "trials": 1,
+      "mean_p50": 126.51058387756348,
+      "mean_p95": 126.51058387756348,
+      "mean_tok_per_sec": 5.952028698995295
+    },
+    "2": {
+      "trials": 1,
+      "mean_p50": 50.10623800754547,
+      "mean_p95": 76.86852884292603,
+      "mean_tok_per_sec": 6.192054449100654
+    },
+    "4": {
+      "trials": 1,
+      "mean_p50": 215.9621856212616,
+      "mean_p95": 267.2983157634735,
+      "mean_tok_per_sec": 7.108074803790624
+    },
+    "8": {
+      "trials": 1,
+      "mean_p50": 341.63292813301086,
+      "mean_p95": 580.0484793186188,
+      "mean_tok_per_sec": 7.326937705517226
+    }
+  }
+}
