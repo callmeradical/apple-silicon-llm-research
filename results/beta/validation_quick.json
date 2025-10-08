@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-10-08T06:50:45.930692",
+  "model": "llama3.2:3b",
+  "configuration": {
+    "concurrency_levels": [
+      1
+    ],
+    "trials": 1,
+    "timeout_seconds": 120,
+    "prompt_category": "medium_technical",
+    "prompts_per_trial": 3,
+    "cold_start": false
+  },
+  "results": [],
+  "summary": {}
+}
