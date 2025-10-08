@@ -17,7 +17,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY bench_m1_concurrency.py .
+COPY bench_improved.py .
 COPY plot_results.py .
+COPY prompts.py .
+COPY stats_analysis.py .
+COPY system_monitor.py .
+COPY merge_trials.py .
 
 # Create results directory
 RUN mkdir -p /app/results
