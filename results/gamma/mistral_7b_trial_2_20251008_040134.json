@@ -1,0 +1,134 @@
+{
+  "timestamp": "2025-10-08T04:03:31.394562",
+  "model": "mistral:7b",
+  "configuration": {
+    "concurrency_levels": [
+      1,
+      2,
+      4
+    ],
+    "trials": 1,
+    "timeout_seconds": 180,
+    "prompt_category": "medium_technical",
+    "prompts_per_trial": 10,
+    "cold_start": false
+  },
+  "results": [
+    {
+      "concurrency": 1,
+      "p50_latency": 18.024996995925903,
+      "p95_latency": 18.024996995925903,
+      "tok_per_sec": 27.46155980374998,
+      "total_time": 18.025196075439453,
+      "total_tokens": 495,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 495,
+      "latency_per_token": 0.036414135345304854,
+      "mean_ttft": 0.3753371238708496,
+      "system_monitoring": {
+        "sample_count": 15,
+        "duration_seconds": 17.914106845855713,
+        "memory_pressure_pct": {
+          "min": 74.51179311481971,
+          "mean": 87.73312382170033,
+          "max": 89.0860750574704
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (88%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 19.417958617210388,
+      "p95_latency": 22.879826307296753,
+      "tok_per_sec": 27.52997904130079,
+      "total_time": 22.884143829345703,
+      "total_tokens": 630,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 315,
+      "latency_per_token": 0.07753055835965673,
+      "mean_ttft": 8.2662935256958,
+      "system_monitoring": {
+        "sample_count": 18,
+        "duration_seconds": 21.745797872543335,
+        "memory_pressure_pct": {
+          "min": 63.049729742159585,
+          "mean": 87.35072705022269,
+          "max": 89.62151650480247
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (87%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 44.16812551021576,
+      "p95_latency": 67.61967992782593,
+      "tok_per_sec": 27.682570818499947,
+      "total_time": 67.62377715110779,
+      "total_tokens": 1872,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 468,
+      "latency_per_token": 0.09948753535823442,
+      "mean_ttft": 27.266913771629333,
+      "system_monitoring": {
+        "sample_count": 54,
+        "duration_seconds": 67.23916387557983,
+        "memory_pressure_pct": {
+          "min": 87.93048658146766,
+          "mean": 88.28256834495863,
+          "max": 88.7177515900443
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (88%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    }
+  ],
+  "summary": {
+    "1": {
+      "trials": 1,
+      "mean_p50": 18.024996995925903,
+      "mean_p95": 18.024996995925903,
+      "mean_tok_per_sec": 27.46155980374998
+    },
+    "2": {
+      "trials": 1,
+      "mean_p50": 19.417958617210388,
+      "mean_p95": 22.879826307296753,
+      "mean_tok_per_sec": 27.52997904130079
+    },
+    "4": {
+      "trials": 1,
+      "mean_p50": 44.16812551021576,
+      "mean_p95": 67.61967992782593,
+      "mean_tok_per_sec": 27.682570818499947
+    }
+  }
+}

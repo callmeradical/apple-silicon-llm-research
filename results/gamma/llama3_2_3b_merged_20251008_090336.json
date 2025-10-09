@@ -1,0 +1,541 @@
+{
+  "timestamp": "2025-10-08T09:03:36.733665",
+  "model": "llama3.2:3b",
+  "configuration": {
+    "concurrency_levels": [
+      1,
+      2,
+      4
+    ],
+    "trials": 1,
+    "timeout_seconds": 180,
+    "prompt_category": "medium_technical",
+    "prompts_per_trial": 10,
+    "cold_start": false
+  },
+  "configuration_note": "Merged from multiple trial runs with cold starts between trials",
+  "source_files": [
+    "llama3_2_3b_trial_1_20251008_034827.json",
+    "llama3_2_3b_trial_2_20251008_035054.json",
+    "llama3_2_3b_trial_3_20251008_035313.json",
+    "llama3_2_3b_trial_4_20251008_035557.json",
+    "llama3_2_3b_trial_5_20251008_035725.json"
+  ],
+  "results": [
+    {
+      "concurrency": 1,
+      "p50_latency": 17.50894808769226,
+      "p95_latency": 17.50894808769226,
+      "tok_per_sec": 11.9366444229822,
+      "total_time": 17.509108304977417,
+      "total_tokens": 209,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 209,
+      "latency_per_token": 0.08377487123297732,
+      "mean_ttft": 13.647965908050537,
+      "system_monitoring": {
+        "sample_count": 14,
+        "duration_seconds": 16.694180011749268,
+        "memory_pressure_pct": {
+          "min": 77.22542135192197,
+          "mean": 77.89453924763835,
+          "max": 78.35080519420522
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_1_20251008_034827.json"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 53.48407757282257,
+      "p95_latency": 59.01277303695679,
+      "tok_per_sec": 19.775193169763043,
+      "total_time": 59.01332998275757,
+      "total_tokens": 1167,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 583.5,
+      "latency_per_token": 0.09168576469861711,
+      "mean_ttft": 42.46453106403351,
+      "system_monitoring": {
+        "sample_count": 46,
+        "duration_seconds": 57.946650981903076,
+        "memory_pressure_pct": {
+          "min": 77.53414832590619,
+          "mean": 77.77459617121245,
+          "max": 78.66135024035712
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_1_20251008_034827.json"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 38.545713901519775,
+      "p95_latency": 58.62343192100525,
+      "tok_per_sec": 46.51158415417868,
+      "total_time": 58.630555152893066,
+      "total_tokens": 2727,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 681.75,
+      "latency_per_token": 0.05743796416990005,
+      "mean_ttft": 25.722557604312897,
+      "system_monitoring": {
+        "sample_count": 46,
+        "duration_seconds": 57.40395212173462,
+        "memory_pressure_pct": {
+          "min": 78.72284479091746,
+          "mean": 79.09900511297188,
+          "max": 79.6824213950406
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (79%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_1_20251008_034827.json"
+    },
+    {
+      "concurrency": 1,
+      "p50_latency": 15.592464923858643,
+      "p95_latency": 15.592464923858643,
+      "tok_per_sec": 16.99364059390947,
+      "total_time": 15.594068765640259,
+      "total_tokens": 265,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 265,
+      "latency_per_token": 0.05883949027871186,
+      "mean_ttft": 10.693163871765137,
+      "system_monitoring": {
+        "sample_count": 13,
+        "duration_seconds": 15.3628249168396,
+        "memory_pressure_pct": {
+          "min": 79.19856366959253,
+          "mean": 79.42009513055557,
+          "max": 79.99871264249438
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (79%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 2,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_2_20251008_035054.json"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 56.142316937446594,
+      "p95_latency": 61.28137707710266,
+      "tok_per_sec": 15.68064405321374,
+      "total_time": 61.28574800491333,
+      "total_tokens": 961,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 480.5,
+      "latency_per_token": 0.11739571061768153,
+      "mean_ttft": 47.12944936752319,
+      "system_monitoring": {
+        "sample_count": 47,
+        "duration_seconds": 60.11858010292053,
+        "memory_pressure_pct": {
+          "min": 78.2787703395337,
+          "mean": 78.50186690875185,
+          "max": 79.54926916165968
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (79%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 2,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_2_20251008_035054.json"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 34.843804121017456,
+      "p95_latency": 47.82115983963013,
+      "tok_per_sec": 45.22774705379123,
+      "total_time": 47.82462406158447,
+      "total_tokens": 2163,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 540.75,
+      "latency_per_token": 0.06606056102462371,
+      "mean_ttft": 23.497856438159943,
+      "system_monitoring": {
+        "sample_count": 38,
+        "duration_seconds": 47.6641731262207,
+        "memory_pressure_pct": {
+          "min": 78.09463287048136,
+          "mean": 78.20245593482508,
+          "max": 78.98476320859953
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 2,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_2_20251008_035054.json"
+    },
+    {
+      "concurrency": 1,
+      "p50_latency": 27.71666193008423,
+      "p95_latency": 27.71666193008423,
+      "tok_per_sec": 18.40019328720581,
+      "total_time": 27.717100143432617,
+      "total_tokens": 510,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 510,
+      "latency_per_token": 0.05434639594134162,
+      "mean_ttft": 18.143399953842163,
+      "system_monitoring": {
+        "sample_count": 22,
+        "duration_seconds": 27.239558935165405,
+        "memory_pressure_pct": {
+          "min": 77.86598767426099,
+          "mean": 78.07066717835815,
+          "max": 78.91738902388656
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 3,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_3_20251008_035313.json"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 53.2968190908432,
+      "p95_latency": 58.51788902282715,
+      "tok_per_sec": 14.097450183615956,
+      "total_time": 58.52122116088867,
+      "total_tokens": 825,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 412.5,
+      "latency_per_token": 0.1372163185135107,
+      "mean_ttft": 45.330652594566345,
+      "system_monitoring": {
+        "sample_count": 44,
+        "duration_seconds": 57.53385615348816,
+        "memory_pressure_pct": {
+          "min": 77.63425974462324,
+          "mean": 78.15462547539248,
+          "max": 79.59255173046397
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 3,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_3_20251008_035313.json"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 49.52512204647064,
+      "p95_latency": 65.34145212173462,
+      "tok_per_sec": 49.016512712895384,
+      "total_time": 65.34532594680786,
+      "total_tokens": 3203,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 800.75,
+      "latency_per_token": 0.08400911254041703,
+      "mean_ttft": 32.7059286236763,
+      "system_monitoring": {
+        "sample_count": 51,
+        "duration_seconds": 64.76044607162476,
+        "memory_pressure_pct": {
+          "min": 76.583084119316,
+          "mean": 78.33034680540413,
+          "max": 80.74198176442194
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 3,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_3_20251008_035313.json"
+    },
+    {
+      "concurrency": 1,
+      "p50_latency": 9.371288061141968,
+      "p95_latency": 9.371288061141968,
+      "tok_per_sec": 50.36554016709295,
+      "total_time": 9.371486902236938,
+      "total_tokens": 472,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 472,
+      "latency_per_token": 0.019854423858351625,
+      "mean_ttft": 0.24175095558166504,
+      "system_monitoring": {
+        "sample_count": 8,
+        "duration_seconds": 9.03645396232605,
+        "memory_pressure_pct": {
+          "min": 74.06629525673743,
+          "mean": 78.33373302540369,
+          "max": 79.13916147445845
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 4,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_4_20251008_035557.json"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 12.211993217468262,
+      "p95_latency": 17.512996196746826,
+      "tok_per_sec": 50.804883271669965,
+      "total_time": 17.518001079559326,
+      "total_tokens": 890,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 445,
+      "latency_per_token": 0.02608548422606436,
+      "mean_ttft": 3.616987109184265,
+      "system_monitoring": {
+        "sample_count": 14,
+        "duration_seconds": 16.82001781463623,
+        "memory_pressure_pct": {
+          "min": 78.36466112224397,
+          "mean": 78.89567313942483,
+          "max": 79.0392653341795
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (79%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 4,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_4_20251008_035557.json"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 28.34117364883423,
+      "p95_latency": 47.534980058670044,
+      "tok_per_sec": 50.352892882469156,
+      "total_time": 47.544438123703,
+      "total_tokens": 2394,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 598.5,
+      "latency_per_token": 0.0576173342107067,
+      "mean_ttft": 17.95811837911606,
+      "system_monitoring": {
+        "sample_count": 37,
+        "duration_seconds": 46.53482413291931,
+        "memory_pressure_pct": {
+          "min": 78.58987972276387,
+          "mean": 79.31274244627679,
+          "max": 79.59569149895638
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (79%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 4,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_4_20251008_035557.json"
+    },
+    {
+      "concurrency": 1,
+      "p50_latency": 11.30913782119751,
+      "p95_latency": 11.30913782119751,
+      "tok_per_sec": 50.312614092601805,
+      "total_time": 11.309291124343872,
+      "total_tokens": 569,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 569,
+      "latency_per_token": 0.019875461900171372,
+      "mean_ttft": 0.23748397827148438,
+      "system_monitoring": {
+        "sample_count": 9,
+        "duration_seconds": 10.330281972885132,
+        "memory_pressure_pct": {
+          "min": 73.95455735234971,
+          "mean": 78.19933536515627,
+          "max": 79.18719824479722
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 5,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_5_20251008_035725.json"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 13.227022051811218,
+      "p95_latency": 17.46720004081726,
+      "tok_per_sec": 50.88964442177427,
+      "total_time": 17.469172954559326,
+      "total_tokens": 889,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 444.5,
+      "latency_per_token": 0.02995044663981529,
+      "mean_ttft": 4.65938675403595,
+      "system_monitoring": {
+        "sample_count": 14,
+        "duration_seconds": 16.95495295524597,
+        "memory_pressure_pct": {
+          "min": 77.49840228285397,
+          "mean": 78.972000418646,
+          "max": 80.16610014160969
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (79%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 5,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_5_20251008_035725.json"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 31.190123558044434,
+      "p95_latency": 47.228790044784546,
+      "tok_per_sec": 50.71608413049742,
+      "total_time": 47.24339509010315,
+      "total_tokens": 2396,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 599,
+      "latency_per_token": 0.05451079477525351,
+      "mean_ttft": 19.090745270252228,
+      "system_monitoring": {
+        "sample_count": 37,
+        "duration_seconds": 46.9116952419281,
+        "memory_pressure_pct": {
+          "min": 75.45111698077105,
+          "mean": 78.17681737831028,
+          "max": 79.45197372314612
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 5,
+      "cache_state": "warm",
+      "source_file": "llama3_2_3b_trial_5_20251008_035725.json"
+    }
+  ],
+  "summary": {
+    "1": {
+      "trials": 5,
+      "mean_p50": 16.29970016479492,
+      "mean_p95": 16.29970016479492,
+      "mean_tok_per_sec": 29.601726512758447
+    },
+    "2": {
+      "trials": 5,
+      "mean_p50": 37.67244577407837,
+      "mean_p95": 42.758447074890135,
+      "mean_tok_per_sec": 30.249563020007393
+    },
+    "4": {
+      "trials": 5,
+      "mean_p50": 36.48918745517731,
+      "mean_p95": 53.309962797164914,
+      "mean_tok_per_sec": 48.36496418676637
+    }
+  }
+}

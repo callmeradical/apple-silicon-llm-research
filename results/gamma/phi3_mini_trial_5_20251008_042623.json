@@ -1,0 +1,134 @@
+{
+  "timestamp": "2025-10-08T04:29:38.484843",
+  "model": "phi3:mini",
+  "configuration": {
+    "concurrency_levels": [
+      1,
+      2,
+      4
+    ],
+    "trials": 1,
+    "timeout_seconds": 180,
+    "prompt_category": "medium_technical",
+    "prompts_per_trial": 10,
+    "cold_start": false
+  },
+  "results": [
+    {
+      "concurrency": 1,
+      "p50_latency": 41.0202202796936,
+      "p95_latency": 41.0202202796936,
+      "tok_per_sec": 43.63675353892957,
+      "total_time": 41.020466804504395,
+      "total_tokens": 1790,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 1790,
+      "latency_per_token": 0.02291632417859978,
+      "mean_ttft": 0.3064110279083252,
+      "system_monitoring": {
+        "sample_count": 33,
+        "duration_seconds": 40.8848340511322,
+        "memory_pressure_pct": {
+          "min": 81.46117307468992,
+          "mean": 89.86113826600482,
+          "max": 90.40005488844697
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (90%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 53.58315408229828,
+      "p95_latency": 70.73898315429688,
+      "tok_per_sec": 44.797842372280705,
+      "total_time": 70.74001407623291,
+      "total_tokens": 3169,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 1584.5,
+      "latency_per_token": 0.03406897278144039,
+      "mean_ttft": 18.407321572303772,
+      "system_monitoring": {
+        "sample_count": 56,
+        "duration_seconds": 70.43743205070496,
+        "memory_pressure_pct": {
+          "min": 87.82265444841539,
+          "mean": 89.96900320731419,
+          "max": 90.31502844197234
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (90%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 37.285735845565796,
+      "p95_latency": 73.98458290100098,
+      "tok_per_sec": 47.925618779333334,
+      "total_time": 73.98965501785278,
+      "total_tokens": 3546,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 886.5,
+      "latency_per_token": 0.043720437759418335,
+      "mean_ttft": 21.71916389465332,
+      "system_monitoring": {
+        "sample_count": 58,
+        "duration_seconds": 73.20679306983948,
+        "memory_pressure_pct": {
+          "min": 89.74055101332502,
+          "mean": 90.54796113577348,
+          "max": 91.55246545284413
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (91%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    }
+  ],
+  "summary": {
+    "1": {
+      "trials": 1,
+      "mean_p50": 41.0202202796936,
+      "mean_p95": 41.0202202796936,
+      "mean_tok_per_sec": 43.63675353892957
+    },
+    "2": {
+      "trials": 1,
+      "mean_p50": 53.58315408229828,
+      "mean_p95": 70.73898315429688,
+      "mean_tok_per_sec": 44.797842372280705
+    },
+    "4": {
+      "trials": 1,
+      "mean_p50": 37.285735845565796,
+      "mean_p95": 73.98458290100098,
+      "mean_tok_per_sec": 47.925618779333334
+    }
+  }
+}

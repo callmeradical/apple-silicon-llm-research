@@ -1,0 +1,134 @@
+{
+  "timestamp": "2025-10-08T03:57:20.203499",
+  "model": "llama3.2:3b",
+  "configuration": {
+    "concurrency_levels": [
+      1,
+      2,
+      4
+    ],
+    "trials": 1,
+    "timeout_seconds": 180,
+    "prompt_category": "medium_technical",
+    "prompts_per_trial": 10,
+    "cold_start": false
+  },
+  "results": [
+    {
+      "concurrency": 1,
+      "p50_latency": 9.371288061141968,
+      "p95_latency": 9.371288061141968,
+      "tok_per_sec": 50.36554016709295,
+      "total_time": 9.371486902236938,
+      "total_tokens": 472,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 472,
+      "latency_per_token": 0.019854423858351625,
+      "mean_ttft": 0.24175095558166504,
+      "system_monitoring": {
+        "sample_count": 8,
+        "duration_seconds": 9.03645396232605,
+        "memory_pressure_pct": {
+          "min": 74.06629525673743,
+          "mean": 78.33373302540369,
+          "max": 79.13916147445845
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (78%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 12.211993217468262,
+      "p95_latency": 17.512996196746826,
+      "tok_per_sec": 50.804883271669965,
+      "total_time": 17.518001079559326,
+      "total_tokens": 890,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 445,
+      "latency_per_token": 0.02608548422606436,
+      "mean_ttft": 3.616987109184265,
+      "system_monitoring": {
+        "sample_count": 14,
+        "duration_seconds": 16.82001781463623,
+        "memory_pressure_pct": {
+          "min": 78.36466112224397,
+          "mean": 78.89567313942483,
+          "max": 79.0392653341795
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (79%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 28.34117364883423,
+      "p95_latency": 47.534980058670044,
+      "tok_per_sec": 50.352892882469156,
+      "total_time": 47.544438123703,
+      "total_tokens": 2394,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 598.5,
+      "latency_per_token": 0.0576173342107067,
+      "mean_ttft": 17.95811837911606,
+      "system_monitoring": {
+        "sample_count": 37,
+        "duration_seconds": 46.53482413291931,
+        "memory_pressure_pct": {
+          "min": 78.58987972276387,
+          "mean": 79.31274244627679,
+          "max": 79.59569149895638
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  Moderate memory pressure (79%)",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    }
+  ],
+  "summary": {
+    "1": {
+      "trials": 1,
+      "mean_p50": 9.371288061141968,
+      "mean_p95": 9.371288061141968,
+      "mean_tok_per_sec": 50.36554016709295
+    },
+    "2": {
+      "trials": 1,
+      "mean_p50": 12.211993217468262,
+      "mean_p95": 17.512996196746826,
+      "mean_tok_per_sec": 50.804883271669965
+    },
+    "4": {
+      "trials": 1,
+      "mean_p50": 28.34117364883423,
+      "mean_p95": 47.534980058670044,
+      "mean_tok_per_sec": 50.352892882469156
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "timestamp": "2025-10-08T04:09:49.369803",
+  "model": "mistral:7b",
+  "configuration": {
+    "concurrency_levels": [
+      1,
+      2,
+      4
+    ],
+    "trials": 1,
+    "timeout_seconds": 180,
+    "prompt_category": "medium_technical",
+    "prompts_per_trial": 10,
+    "cold_start": false
+  },
+  "results": [
+    {
+      "concurrency": 1,
+      "p50_latency": 14.82412600517273,
+      "p95_latency": 14.82412600517273,
+      "tok_per_sec": 27.454184954508165,
+      "total_time": 14.824697971343994,
+      "total_tokens": 407,
+      "successful_requests": 1,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 407,
+      "latency_per_token": 0.03642291401762342,
+      "mean_ttft": 0.3682718276977539,
+      "system_monitoring": {
+        "sample_count": 12,
+        "duration_seconds": 13.975903987884521,
+        "memory_pressure_pct": {
+          "min": 71.34177122132915,
+          "mean": 86.66781261589813,
+          "max": 88.51777864596771
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (87%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 2,
+      "p50_latency": 33.319082140922546,
+      "p95_latency": 43.3104989528656,
+      "tok_per_sec": 27.358675747352123,
+      "total_time": 43.31349992752075,
+      "total_tokens": 1185,
+      "successful_requests": 2,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 592.5,
+      "latency_per_token": 0.057656800345090964,
+      "mean_ttft": 11.925203084945679,
+      "system_monitoring": {
+        "sample_count": 34,
+        "duration_seconds": 42.10207414627075,
+        "memory_pressure_pct": {
+          "min": 87.62521455733241,
+          "mean": 87.7598723536922,
+          "max": 88.11963062228817
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (88%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    },
+    {
+      "concurrency": 4,
+      "p50_latency": 33.513628005981445,
+      "p95_latency": 59.636324882507324,
+      "tok_per_sec": 27.66552699800587,
+      "total_time": 59.641010999679565,
+      "total_tokens": 1650,
+      "successful_requests": 4,
+      "failed_requests": 0,
+      "error_breakdown": {},
+      "timeout_seconds": 180,
+      "mean_tokens_per_request": 412.5,
+      "latency_per_token": 0.09485189797196024,
+      "mean_ttft": 21.752375304698944,
+      "system_monitoring": {
+        "sample_count": 47,
+        "duration_seconds": 58.64712977409363,
+        "memory_pressure_pct": {
+          "min": 86.54009859089656,
+          "mean": 87.86804756809462,
+          "max": 88.1808601766203
+        },
+        "swap_rate_pages_per_sec": 0.0,
+        "gpu_available": false,
+        "bottleneck_analysis": [
+          "\u26a0\ufe0f  High memory pressure (88%) - likely memory-bound",
+          "\u2139\ufe0f  GPU monitoring unavailable (run with sudo for GPU metrics)"
+        ]
+      },
+      "trial": 1,
+      "cache_state": "warm"
+    }
+  ],
+  "summary": {
+    "1": {
+      "trials": 1,
+      "mean_p50": 14.82412600517273,
+      "mean_p95": 14.82412600517273,
+      "mean_tok_per_sec": 27.454184954508165
+    },
+    "2": {
+      "trials": 1,
+      "mean_p50": 33.319082140922546,
+      "mean_p95": 43.3104989528656,
+      "mean_tok_per_sec": 27.358675747352123
+    },
+    "4": {
+      "trials": 1,
+      "mean_p50": 33.513628005981445,
+      "mean_p95": 59.636324882507324,
+      "mean_tok_per_sec": 27.66552699800587
+    }
+  }
+}
