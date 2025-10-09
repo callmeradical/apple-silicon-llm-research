@@ -1,129 +1,171 @@
-# Concurrency and Hosting LLMs on Apple Silicon: Lessons from Alpha → Beta → Gamma
+# Concurrency and Hosting LLMs Locally
 
-## TL;DR
-Load creates queues. Queues create tails. Tails break UX.  
-On Apple Silicon, native Ollama (GPU) sustains higher throughput with lower variance than Docker CPU.  
-Cap concurrency before p95 tips, pre-warm models, and watch variance—not just averages.  
-Full artifacts live in the repo; this write-up distills what matters.
+I wanted to understand what actually happens when you push a local LLM past its limits. Not the theoretical limits—the real ones. The kind you hear when the fans spin up, when response times stretch, when the queue forms and you can see it happening in real time.
 
----
+What I found: you can push a local LLM until the queue forms. After that, you're just making people wait longer. The tail latency breaks before the average does. Memory bandwidth and KV cache size set a ceiling today. These dynamics show up across different hardware configurations, from consumer devices to cloud GPUs.
 
-## The Setup
-Local inference sounds easy until you push it. Two users hit the endpoint at once, fans spin, and response times stretch like taffy. Apple Silicon made a perfect lab bench—quiet, consistent, and limited enough to expose the mechanics. The goal wasn’t to prove Apple hardware fast or slow. It was to make the invisible visible: how throughput and latency shift as concurrency rises.
+The more interesting finding is what this means for agentic workflows at the edge. Even with small models on capable hardware, concurrency is a constraint. An agent making multiple concurrent calls—checking context, reasoning about options, drafting responses—hits limits faster than many teams expect.
 
----
+A single user running an agentic workflow locally can saturate capable hardware with just a handful of concurrent inference calls. Meanwhile, centralized architectures pool resources across many users, amortizing the cost and smoothing out load. Right now, physics and economics pull intelligence toward the cloud. Those forces may not be permanent. The next wave of optimization—paged attention, KV offloading, smarter orchestration, specialized models—could shift the balance. But the timing is uncertain.
 
-## Why We Did This
-We wanted a clean answer to a simple question: what really happens to throughput and latency as you increase concurrent requests to an LLM?  
-Not the marketing answer—the queueing answer.
-
-Apple Silicon gave us a controlled test bed that behaves like a miniature data center node. But the findings generalize. Queueing, cache pressure, and tail risk show up everywhere—cloud GPUs, on-prem CPUs, and serverless endpoints.
+The question isn't whether local inference works—it does. The question is what happens when call volume from agentic workflows outpaces the rate at which hardware and software optimizations improve. That gap will likely determine whether local-first architectures stay viable or whether the industry converges on thin clients by default.
 
 ---
 
-## From Question to Evidence
-We ran three phases:
+## What the Data Revealed
 
-**Alpha** — exploratory runs to shape instrumentation and spot failure modes.  
-**Beta** — reproducible Docker CPU pipeline to stress concurrency and generate comparable plots.  
-**Gamma** — native Ollama with Metal GPU to observe the same loads with hardware acceleration.
+I ran three phases of tests on local hardware—Alpha for exploration, Beta for reproducible CPU baselines, and Gamma for native GPU acceleration. Three models (`phi3:mini`, `llama3.2:3b`, `mistral:7b`), concurrency from 1 to 4 simultaneous requests, multiple trials per configuration.
 
-Across phases, everything else stayed fixed: small and mid-size models (`phi3:mini`, `llama3.2:3b`, `mistral:7b`), concurrency rungs {1, 2, 4}, multiple trials per run. Each produced tokens per second (throughput), latency percentiles (p50 and p95), success rate, and variance. We also flagged cold starts—the first-call penalty after load.
+The pattern was consistent across every model and setup. Throughput scaled almost linearly from one request to two. By four requests, the curve flattened. Memory bandwidth and KV cache became the bottlenecks.
 
-Artifacts, data, and figures live in the repo branches.
+But the interesting part wasn't throughput. It was latency. The tail moved first. p95 latency started climbing while p50 stayed flat—classic queueing behavior. Once p95 crossed roughly twice the baseline, the queue had formed. At that point, adding more concurrent requests just deepened the queue and made everyone wait longer.
 
----
+![p95 latency comparison](https://raw.githubusercontent.com/callmeradical/apple-silicon-llm-research/gamma/results/gamma/p95_latency_comparison.png)
+_p95 latency by concurrency. Where UX actually breaks._
 
-## How We Measured
-We ramped from one to four simultaneous requests, recording throughput in tokens per second and end-to-end latency at p50 and p95. Each trial exported JSON metrics, later merged into per-model summaries. We tracked:
-- **Throughput:** tokens/sec across all responses.  
-- **Latency:** median (p50) and slow tail (p95).  
-- **Variance:** coefficient of variation across runs.  
-- **Cold start:** first-request latency when model/container loads fresh.
+Native GPU acceleration gave me more headroom and lower variance than CPU-only configurations. Variance dropped by roughly half. Timeouts and outliers decreased. The system stayed more predictable under load. But the curves had the same shape. The physics didn't change—just where the ceiling sat.
 
-This approach gave repeatable, comparable curves without synthetic smoothing.
+The failure mode at high concurrency wasn't dramatic. The CPU setup didn't crash. It drifted. Response times stretched unevenly. Queues deepened. Token streams started to stutter. The GPU runs showed fan spin-ups and thermal ramping, but they recovered cleanly. The failure mode was time, not correctness.
 
----
+Three patterns held regardless of configuration:
 
-## Results
+**Tails lead.** p95 and p99 latency rise before the mean. If you scale based on averages, you're scaling into incidents. Users experience the wait, not the mean.
 
-### Throughput
-Throughput scaled almost linearly from one to two requests, then flattened at four as memory bandwidth and the model’s KV-cache became bottlenecks.  
-Gamma (GPU) runs showed sharper acceleration and higher ceilings than Beta (CPU). Docker CPU flattened early and produced heavier variance.
+**Cache pressure sets a ceiling that moves, but doesn't disappear.** KV cache size plus memory bandwidth determines concurrency limits today. Paged attention and offloading techniques push that boundary outward, but they trade one constraint for another—memory for latency, throughput for complexity.
 
-### Latency
-The tail moved first. p95 rose long before the median budged—classic queueing behavior. Once p95 passed ~2× baseline, p50 soon followed.
+**Pre-warming matters.** Cold starts show up as latency spikes in the first request. Containers, allocators, and model weights all benefit from warm paths.
 
-### Stability
-Native GPU runs held steadier under load. Variance fell by half relative to CPU Docker runs. Timeouts and outliers dropped sharply once Metal acceleration took over.
-
-### What Broke First
-At high concurrency, Docker CPU didn’t crash—it drifted. Response times lengthened unevenly, queues deepened, and eventually token streams began to stutter.  
-GPU runs showed fan spin-ups but recovered cleanly. The failure mode was time, not correctness.
+The full dataset, methodology, and code are in the [repository](https://github.com/callmeradical/apple-silicon-llm-research). But the findings aren't really about one platform. They're about what happens when you host intelligence locally at any scale.
 
 ---
 
-### Figures
-![Throughput comparison across models (Docker CPU)](https://raw.githubusercontent.com/callmeradical/apple-silicon-llm-research/main/results/beta/throughput_comparison.png)  
-_Figure 1 — Throughput vs. concurrency (Docker CPU). Small models scale further; large models taper sooner._
+## The Constraint for Local Agentic Workflows
 
-![p50 latency comparison vs concurrency (Docker CPU)](https://raw.githubusercontent.com/callmeradical/apple-silicon-llm-research/main/results/beta/p50_latency_comparison.png)  
-_Figure 2 — p50 latency by concurrency. Medians stay polite while tails sharpen._
+The constraint becomes more visible when you think about agentic workflows running at the edge or in local contexts. An agent doesn't make one call per user interaction. It makes several. It checks retrieved context. It reasons about options. It drafts a response. It evaluates whether that response meets the goal. Each of those steps might be a separate inference call.
 
-![p95 latency comparison vs concurrency (Docker CPU)](https://raw.githubusercontent.com/callmeradical/apple-silicon-llm-research/main/results/beta/p95_latency_comparison.png)  
-_Figure 3 — p95 latency by concurrency. Where UX actually breaks._
+Even with small models—3B parameters, efficient quantization, optimized serving—concurrency becomes the bottleneck faster than most teams expect. Four concurrent user sessions don't mean four inference requests. They mean twelve, sixteen, or more, depending on how the agent is architected.
 
-![Alpha: latency vs concurrency (early runs)](https://raw.githubusercontent.com/callmeradical/apple-silicon-llm-research/main/results/alpha/latency_vs_concurrency.png)  
-_Figure 4 — Early alpha curve: the first visible bend into queueing._
+The ceiling shows up quickly. On a 16GB M1 Pro with GPU acceleration, queue formation started at just two concurrent threads running through optimized models. That's two simultaneous inference calls, not two users. In an agentic workflow where one user interaction spawns four or five reasoning steps, that ceiling arrives immediately.
 
----
+The problem appears to compound over time. Call volume from agentic workflows seems to be growing faster than inference optimizations can keep up. Orchestration frameworks can reduce redundant calls, but that introduces latency trade-offs—batching, deferral, eventual consistency. You're trading call count for time. Meanwhile, paged attention and KV offloading help, but they don't eliminate the constraint. They move it.
 
-## Patterns in the Noise
-- **Tails lead.** p95/p99 rise before means. Scale on averages and you scale into incidents.  
-- **Cache pressure sets the ceiling.** KV-cache + memory bandwidth define concurrency limits, regardless of hardware.  
-- **Throughput and queueing fight each other.** More inflight work helps until it doesn’t; then it just deepens the queue.  
-- **Pre-warm everything.** Containers, allocators, and model weights all benefit from warm paths.
+Hardware improvements raise the ceiling, but chips, memory, and power remain supply-constrained. Edge economics depend on availability at scale, and the thermodynamics are fixed. A device running inference locally burns watts continuously. A shared service amortizes that cost across hundreds of users. The utilization gap is structural.
+
+The asymmetry becomes clear when you compare local versus centralized architectures. A local agent running on consumer hardware can barely serve a single user when agentic workflows require multiple concurrent inference calls. A centralized service pools resources across thousands of users, smoothing out load spikes and achieving utilization rates no local deployment can match. The economics favor thin clients and SaaS solutions—not because the model quality is better, but because the operational and physical constraints make local-first agentic applications hard to deliver with acceptable performance.
+
+The implication: if you're building AI-native software with agentic workflows, the architecture you choose—local-first versus web-based thin client—isn't just a deployment preference. It's a fundamental constraint on what you can deliver and to whom. Local inference works well for single-shot queries. It struggles when agentic workflows amplify concurrency demands faster than hardware and software optimizations can keep pace.
 
 ---
 
-## What Generalizes Beyond Apple Silicon
-The physics are universal:
+## Design Implications: Deterministic First, Intelligence Last
 
-**Cloud GPUs** — same curves. Batch and stream smartly, cap tokens and inflight requests, reuse context when safe.  
-**CPU/on-prem** — ceilings arrive sooner; pick smaller models and tighter concurrency caps.  
-**Serverless** — expect cold-start jitter; use retries and timeout budgets rather than fixed limits.
+The data makes a case for a specific architectural principle: treat the model as the last tool you reach for, not the first.
 
----
+In production systems, run your logic. Check your cache. Query your retrieval system. If those get you to an answer, stop there. Only call the model when the problem is genuinely ambiguous and you've exhausted cheaper paths. This keeps costs manageable, turns p95 latency into a design constraint instead of a surprise, and means your system degrades gracefully—it works without the model and improves when inference is available.
 
-## Boundaries
-- Hardware: Apple Silicon (M1/M2) single host, not distributed.  
-- Workload: short/medium prompts, default decoding; no retrieval or long context.  
-- Models: `phi3:mini`, `llama3.2:3b`, `mistral:7b`.  
-- Concurrency: {1, 2, 4}. Higher levels likely show steeper curves.  
-- Beta = Docker CPU; Gamma = native Ollama + Metal GPU.  
-- External factors (cost, tenancy, SLOs) excluded.
+The reliable pattern is straightforward. Normalize and validate your inputs. Apply rules, lookups, retrieval systems, and small classifiers. If those produce a clear result, stop there. Only invoke the model at the fuzzy edge—with a tight prompt, strict token and time budgets, and a defined success criterion. If the model doesn't improve the outcome under those constraints, fall back to the deterministic result and log the decision.
 
----
+Operationally, that means explicit SLOs per inference call. Hard concurrency caps based on p95, not averages. Circuit breakers and aggressive caching. Structured outputs with schemas instead of free-form text. Observability that captures the full decision path. Idempotent retries and graceful degradation when the model is slow or unavailable. Above all, it means choosing the smallest capable model for each task and reserving large models for the rare cases that actually need them.
 
-## Operational Guidance
-- **Run native Metal** when possible; Docker CPU is for baselines only.  
-- **Cap concurrency by p95**, not averages; keep queues shallow.  
-- **Shape load** with token streaming and backpressure.  
-- **Pre-warm models** and reuse context where safe.  
-- **Track variance** alongside latency—variance tells you when the system is tiring.
+This leads to a broader principle: **code deterministically until you can't.**
 
----
+Engineers will have to write systems that push determinism as far as it can go—up to the point where the next move can't be computed, only chosen. That's where intelligence belongs. The rest of the stack should be mechanical, auditable, and cheap to run. That's the separation of concerns: deterministic software for everything that can be reasoned about, probabilistic inference for the few places that can't.
 
-## Data & Reproducibility
-- **Repo:** [apple-silicon-llm-research](https://github.com/callmeradical/apple-silicon-llm-research)  
-- **Artifacts:** JSON results and figures under `results/`  
-- **Code:** branches `alpha`, `beta`, and `gamma`  
-- **Example inputs:**  
-  - `results/beta/phi3_mini_statistical_merged_20251008_015308.json`  
-  - `results/beta/llama3_2_3b_statistical_merged_20251008_015308.json`  
-  - `results/beta/mistral_7b_statistical_merged_20251008_015308.json`
+This principle matters more as call volume grows. Every inference call you can eliminate through deterministic logic buys time before the queue forms. It doesn't eliminate the constraint, but it delays it. If agentic workflows continue to multiply faster than optimization can compensate, that delay may be the difference between viable and broken.
+
+The practical takeaways for local inference follow from this:
+
+**Cap concurrency based on p95, not averages.** Keep queues shallow. Once p95 starts climbing, adding more concurrent requests just makes everyone wait longer.
+
+**Stream tokens and add backpressure.** Stream tokens so users see progress. Add backpressure mechanisms to prevent request queues from growing unbounded.
+
+**Pre-warm models and reuse context where safe.** Cold starts add latency. If you can pre-load models and reuse KV cache across requests, do it.
+
+**Track variance alongside latency.** Variance tells you when the system is under stress. Rising variance is an early warning that you're approaching capacity.
 
 ---
 
-## Closing Thoughts
-Every stack breaks somewhere. Apple Silicon just lets you hear it sooner—the fans, the thermal ramp, the pause before the next token. The lessons here aren’t about one chip; they’re about watching a system under tension until it talks back. That’s where understanding starts.
+## The Economics of Hosting Intelligence
+
+Even if you master concurrency, caching, and cold starts, there's a deeper constraint: economics and physics.
+
+LLMs and agentic systems have a gravity that pulls toward centralization. The hardware requirements—GPU memory, RAM headroom, sustained power—create a wall between what's possible locally and what's practical at scale. The supply of those resources is limited. Chips, high-bandwidth memory, and power are all bottlenecks. Edge economics depend on hardware availability at volume, and that volume may take years to materialize.
+
+Thermodynamics compounds the problem. A device running local inference burns watts continuously. A shared service amortizes that power cost across hundreds of users. The utilization gap is structural, not easily addressed with better chips alone.
+
+That's where the build-versus-buy calculus flips.
+
+Historically, "buy" meant outsourcing capability. Today it means outsourcing the cost of running intelligence. The operational load—queue management, pre-warming, fault isolation, telemetry—quickly outweighs the cost of model access itself.
+
+At small scale, "build" is a learning tool. You see the queue form, the tail drift, the fans spin. You understand the mechanics. At production scale, it becomes a liability. The dominant strategy shifts to buy, not for access to superior models but for relief from thermodynamics and toil.
+
+The economics become more stark when you consider agentic workflows. A centralized service serving 1,000 users can pool inference capacity and smooth out load. A local deployment serving one user per device needs each device to have enough capacity for that user's peak agentic workflow demands. The utilization is poor. The cost per user is higher. The user experience suffers because the queue forms faster. And the hardware may not be available at scale even if economics permitted it.
+
+This is likely why the industry appears to be converging on thin clients and web-based agentic applications. The architecture isn't just a preference—it's a response to the economics, physics, and supply constraints of local inference for agentic workflows.
+
+But buying isn't a substitute for design discipline. The same constraints—queueing, cache pressure, tail latency—still exist behind the API. You just can't see them anymore. Treat every call as expensive and finite. Design for the tail, not the mean. The architectural principles don't change whether you host or buy. Only the operational burden shifts.
+
+---
+
+## User Control and Local-First Principles
+
+The economic gravity toward centralization is real. The performance constraints are real. The supply constraints are real. But they don't have to determine everything about how we build agentic software.
+
+One question worth considering is whether software respects the hardware someone already owns. A well-designed agent might run locally when it can, fall back to the cloud only with user consent, and make those transitions visible. If a feature only appears after a hardware purchase or a subscription upgrade, that's a sales pitch, not agency.
+
+The constraints from this research don't ask you to buy new hardware. They ask software developers to be honest about what works locally and what doesn't. For single-shot queries—search, summarization, simple Q&A—small quantized models running locally work well on existing consumer hardware. For agentic workflows that spawn multiple concurrent inference calls, the ceiling arrives fast. That's when hybrid architectures matter: run simple queries locally, route complex agentic workflows to centralized services when needed, and give users visibility and control over that routing.
+
+Portability matters. Small and mid-size models in portable formats run well on a wide range of hardware with quantization for single-shot inference. That gives people real choice for simple tasks. But as soon as an agent needs to coordinate multiple reasoning steps concurrently, local hardware becomes the bottleneck. A good agent should support both modes and be transparent about when it crosses the boundary.
+
+On local hardware, the priorities are privacy, battery life, and predictability. A well-designed agent favors small quantized models that fit in available memory for tasks that don't require multiple concurrent inference calls. It streams tokens so users see progress instead of waiting for a complete response. It pre-warms models so the first interaction is fast. It logs what ran where so the user knows when their data left the device.
+
+Agentic software should expand what a computer can do, not turn that computer into a shopping cart for cloud services. But it should also be honest about the constraints. The curves in this study are a design brief. Build for the median and the tail. Keep queues shallow. Give users control over what runs where. And be transparent when local capacity isn't enough for what they're asking.
+
+---
+
+## The Strategic Boundary
+
+Every system breaks somewhere. Local hardware just lets you hear it sooner. The fans spin up. Thermal throttling kicks in. There's a pause before the next token arrives. The lessons here aren't about one platform. They're about watching a system under tension until it shows you where the limits are. That's where understanding starts.
+
+Local tests like these aren't nostalgia for self-hosting. They're a reminder of where the limits live. You can watch the queue form. You can hear the fans spin. You can see the shape of the bottleneck before it hides behind a cloud abstraction. That's the kind of understanding that lets you build systems that scale sanely, spend wisely, and degrade gracefully.
+
+The constraint for local agentic workflows is real. The economic and physical gravity toward thin clients and SaaS solutions is real. Call volume from agentic workflows appears to be growing faster than optimization can compensate. The hardware supply chain may not deliver enough chips, memory, and power to make edge deployment viable at scale in the near term. Right now, that seems to point toward centralization by default.
+
+But the value of local-first architectures for privacy, control, and offline capability is also real. The future likely belongs to teams that know where each architecture works, where it doesn't, and how to build hybrid systems that give users the benefits of both. That means being honest about the boundary.
+
+Build systems that work without the model and improve when it's available. Know the economics and the physics. Respect user control. Design for the tail, not the mean. Be honest about what works locally and what requires centralized resources. And watch the gap between call volume and optimization rates. That gap may be the strategic boundary.
+
+---
+
+## Methodology
+
+The work happened in three phases. Alpha was exploration—rough instrumentation, identifying failure modes, watching what broke first. Beta was the reproducible pipeline: Docker CPU, controlled concurrency ramps, comparable output. Gamma was the same tests running on native Ollama with Metal GPU acceleration.
+
+Variables held constant: three models (`phi3:mini`, `llama3.2:3b`, `mistral:7b`), concurrency levels (1, 2, 4 simultaneous requests), multiple trials per configuration. Each run captured throughput in tokens per second, latency at p50 and p95, success rate, and variance across trials. I also tracked cold starts—the latency penalty when the model or container loaded fresh.
+
+Metrics tracked:
+- **Throughput:** Total tokens per second across all concurrent responses
+- **Latency:** Median (p50) and tail (p95) end-to-end times
+- **Variance:** Coefficient of variation across repeated runs
+- **Cold start penalty:** First-request latency when loading from scratch
+
+No synthetic smoothing. No cherry-picking outliers. Repeatable, comparable curves from measured data.
+
+### Boundaries
+
+Hardware was local GPU-accelerated system, single host, not distributed. Workloads were short to medium prompts with default decoding. No retrieval augmentation. No long-context stress tests. Concurrency levels were 1, 2, and 4. Higher concurrency likely produces steeper curves, but I didn't test that. External factors like cost, multi-tenancy, and SLOs weren't part of the scope.
+
+### Data and Code
+
+Full experiment details, scripts, and raw data: [apple-silicon-llm-research](https://github.com/callmeradical/apple-silicon-llm-research)
+
+Additional figures:
+
+![Throughput comparison](https://raw.githubusercontent.com/callmeradical/apple-silicon-llm-research/gamma/results/gamma/throughput_comparison.png)
+_Throughput vs. concurrency. Small models scale further; large models taper sooner._
+
+![p50 latency comparison](https://raw.githubusercontent.com/callmeradical/apple-silicon-llm-research/gamma/results/gamma/p50_latency_comparison.png)
+_p50 latency by concurrency. Medians stay polite while tails sharpen._
+
+![Alpha latency curve](https://raw.githubusercontent.com/callmeradical/apple-silicon-llm-research/main/results/alpha/latency_vs_concurrency.png)
+_Early alpha curve: the first visible bend into queueing._
